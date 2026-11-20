@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Recherche{% endblock %}
+{% block content %}
+<div class="search-page">
+  <section class="search-form">
+    <p class="label">Recherche par similarité</p>
+    <h1 class="page-title">Trouver des images proches</h1>
+    <p class="lede">Choisissez une image de référence, ajustez l'importance donnée à chaque descripteur, puis affinez le résultat en indiquant ce qui est pertinent.</p>
+
+    <div class="query-zone">
+      <div class="query-preview" id="query-preview">
+        <p class="hint">Aucune image de référence</p>
+      </div>
+      <div class="query-actions">
+        <button type="button" class="btn btn-sm" id="pick-photo">{{ icon('image', 15) }} Choisir dans la galerie</button>
+        <input type="file" id="query-file" accept="image/*" hidden>
+        <button type="button" class="btn btn-ghost btn-sm" id="upload-query">{{ icon('upload', 15) }} Envoyer une image</button>
+      </div>
+    </div>
+
+    <div class="weights">
+      <div class="weights-head">
+        <h2 class="label">{{ icon('sliders', 14) }} Poids des descripteurs</h2>
+      </div>
+      <div id="weight-rows"></div>
+    </div>
+
+    <div class="search-actions">
+      <button type="button" class="btn btn-primary" id="run-search">Rechercher</button>
+      <button type="button" class="btn btn-ghost" id="reset-search" hidden>Réinitialiser</button>
+    </div>
+    <p class="hint" id="search-status"></p>
+  </section>
+
+  <section class="results">
+    <div class="results-head">
+      <div>
+        <p class="label">Résultats</p>
+        <h2 class="page-title" id="results-title">Aucune recherche</h2>
+        <p class="meta" id="results-meta"></p>
+      </div>
+      <div class="round-badge" id="round-badge" hidden></div>
+    </div>
+
+    <div class="feedback-panel" id="feedback-panel" hidden>
+      <p class="hint">Cochez « pertinente » sur les images qui correspondent, et éventuellement « hors sujet » sur les autres. Le vecteur de requête est alors corrigé, puis la recherche est relancée.</p>
+      <button type="button" class="btn btn-primary btn-sm" id="refine-search">Affiner la recherche</button>
+    </div>
+
+    <div class="grid grid-compact" id="results-grid"></div>
+    <p class="empty-hint" id="results-empty">Les résultats s'afficheront ici.</p>
+  </section>
+</div>
+
+<div class="modal" id="picker-modal" hidden>
+  <div class="modal-panel modal-wide" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-head">
+      <h2 id="picker-title">Choisir une image de référence</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer">{{ icon('x', 16) }}</button>
+    </div>
+    <div class="picker-grid" id="picker-grid"></div>
+    <p class="hint" id="picker-status">Chargement…</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

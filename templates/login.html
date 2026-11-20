@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-card">
+    <div class="auth-head">
+      <svg class="brand-mark" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="12" cy="12" r="3.1" fill="currentColor"/>
+        <path d="M12 3.4v5.3M20.4 16.6 15.7 14M3.6 16.6 8.3 14" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+      <img class="auth-logo" src="{{ url_for('static', filename='img/prisme.svg') }}" alt="Logo Prisme" width="40" height="40">
+      <h1>Prisme</h1>
+      <p class="lede">Votre collection photographique, classée et interrogeable par le contenu.</p>
+    </div>
+
+    <form method="post" class="stack">
+      <label class="field">
+        <span class="label">Adresse e-mail</span>
+        <input type="email" name="email" value="{{ email or '' }}" autocomplete="email" required autofocus>
+      </label>
+      <label class="field">
+        <span class="label">Mot de passe</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+    </form>
+
+    <p class="auth-foot">Pas encore de compte ? <a href="{{ url_for('auth.register') }}">En créer un</a></p>
+  </div>
+  <p class="auth-note">Projet de recherche d'images — descripteurs de couleur et de texture.</p>
+</div>
+{% endblock %}

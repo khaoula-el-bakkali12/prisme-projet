@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Galerie{% endblock %} — Prisme</title>
+  <meta name="description" content="Prisme : galerie photo, catégories, transformations et recherche d'images par descripteurs de couleur et de texture.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/editorial.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<header class="topbar">
+  <a class="brand" href="{{ url_for('pages.home') }}">
+    <img class="brand-mark" src="{{ url_for('static', filename='img/prisme.svg') }}" alt="" width="24" height="24">
+    <span>Prisme</span>
+  </a>
+
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="{{ url_for('pages.home') }}" class="{{ 'is-active' if active == 'home' }}">Accueil</a>
+    <a href="{{ url_for('pages.gallery') }}" class="{{ 'is-active' if active == 'gallery' }}">Galerie</a>
+    <a href="{{ url_for('pages.search') }}" class="{{ 'is-active' if active == 'search' }}">Recherche</a>
+    <a href="{{ url_for('pages.services') }}" class="{{ 'is-active' if active == 'services' }}">Services</a>
+    <a href="{{ url_for('pages.documentation') }}" class="{{ 'is-active' if active == 'docs' }}">Documentation</a>
+  </nav>
+
+  <div class="account">
+    {% if g.user %}
+      <span class="account-name">{{ g.user.name }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+      </form>
+    {% else %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">Connexion</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Créer un compte</a>
+    {% endif %}
+  </div>
+</header>
+
+<main class="page {% block page_class %}{% endblock %}" id="contenu">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for category, message in messages %}
+          <p class="flash flash-{{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-title"><img src="{{ url_for('static', filename='img/prisme.svg') }}" alt="" width="20" height="20"> Prisme</p>
+      <p class="hint">Galerie photographique et recherche d'images par le contenu.<br>Projet Flask / Flask-RESTful, descripteurs de couleur et de texture.</p>
+    </div>
+    <div class="footer-cols">
+      <div>
+        <p class="label">Application</p>
+        <a href="{{ url_for('pages.gallery') }}">Galerie</a>
+        <a href="{{ url_for('pages.search') }}">Recherche</a>
+      </div>
+      <div>
+        <p class="label">Ressources</p>
+        <a href="{{ url_for('pages.services') }}">Services</a>
+        <a href="{{ url_for('pages.documentation') }}">Documentation</a>
+      </div>
+    </div>
+  </div>
+  <p class="footer-note">Couleur · Texture · Similarité — 2026</p>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

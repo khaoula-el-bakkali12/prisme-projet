@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Accueil{% endblock %}
+{% block page_class %}page-home{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <p class="label reveal">Galerie · Recherche par le contenu</p>
+  <h1 class="hero-title reveal" style="--delay:70ms">
+    Chaque image<br>a sa <em>mémoire</em>.
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-lede reveal" style="--delay:140ms">
+      Une collection qui se range comme un catalogue, se parcourt comme un livre
+      et se retrouve par sa couleur et sa matière — sans mot-clé, sans étiquette.
+    </p>
+    <div class="hero-actions reveal" style="--delay:190ms">
+      <a class="btn btn-primary" href="{{ url_for('pages.gallery') }}">
+        Ouvrir la galerie {{ icon('chevron', 14) }}
+      </a>
+      <a class="btn btn-ghost" href="{{ url_for('pages.documentation') }}">Comprendre la méthode</a>
+    </div>
+  </div>
+
+  {% if total %}
+    <dl class="hero-stats reveal" style="--delay:240ms">
+      <div><dt>Images</dt><dd>{{ "{:,}".format(total).replace(",", " ") }}</dd></div>
+      <div><dt>Catégories</dt><dd>{{ categories }}</dd></div>
+      <div><dt>Blocs de descripteurs</dt><dd>5</dd></div>
+    </dl>
+  {% endif %}
+</section>
+
+{% if preview %}
+  <div class="strip" aria-hidden="true">
+    <div class="strip-track">
+      {% for pass in range(2) %}{% for photo in preview %}
+        <span class="strip-item">
+          <img src="{{ url_for('api.photo_thumb', photo_id=photo.id) }}" alt="" loading="lazy">
+        </span>
+      {% endfor %}{% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="strip strip-typo" aria-hidden="true">
+    <div class="strip-track">
+      {% for pass in range(2) %}
+        {% for word in ["Couleur", "Texture", "Histogramme", "Co-occurrence", "LBP", "Palette", "Moments", "Similarité"] %}
+          <span class="strip-word">{{ word }}</span>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<section class="steps">
+  <p class="label reveal">Trois gestes</p>
+  {% set steps = [
+    {"n": "01", "title": "Importer", "text": "Déposez une série de fichiers : l'analyse démarre à l'envoi et les descripteurs sont calculés une fois pour toutes."},
+    {"n": "02", "title": "Ranger", "text": "Construisez une arborescence de catégories, déplacez les images par lot, transformez-les sans jamais perdre l'original."},
+    {"n": "03", "title": "Retrouver", "text": "Partez d'une image, puis affinez : chaque image marquée pertinente rapproche le vecteur de requête de ce que vous cherchez."}
+  ] %}
+  <div class="steps-grid">
+    {% for step in steps %}
+      <article class="step reveal" style="--delay:{{ loop.index0 * 90 }}ms">
+        <p class="step-num">{{ step.n }}</p>
+        <h2>{{ step.title }}</h2>
+        <p>{{ step.text }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="band-inner">
+    <p class="label reveal">Ce que le système mesure</p>
+    <h2 class="band-title reveal" style="--delay:60ms">Cinq signatures,<br>une même image.</h2>
+    <div class="band-grid">
+      <article class="band-item reveal" style="--delay:40ms">
+        <p class="band-num">48</p>
+        <h3>Histogramme de couleur</h3>
+        <p>Les trois canaux découpés en 16 classes, comparés par distance du χ².</p>
+      </article>
+      <article class="band-item reveal" style="--delay:100ms">
+        <p class="band-num">09</p>
+        <h3>Moments de couleur</h3>
+        <p>Moyenne, écart-type et asymétrie : la teinte moyenne et sa dispersion.</p>
+      </article>
+      <article class="band-item reveal" style="--delay:160ms">
+        <p class="band-num">05</p>
+        <h3>Couleurs dominantes</h3>
+        <p>Une palette extraite par k-means, réduite à une signature quantifiée.</p>
+      </article>
+      <article class="band-item reveal" style="--delay:220ms">
+        <p class="band-num">20</p>
+        <h3>Texture — co-occurrence</h3>
+        <p>Contraste, corrélation, énergie, homogénéité et dissemblance, sur 4 directions.</p>
+      </article>
+      <article class="band-item reveal" style="--delay:280ms">
+        <p class="band-num">59</p>
+        <h3>Texture — LBP</h3>
+        <p>Histogramme des motifs binaires locaux uniformes, à 8 voisins.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <p class="label reveal">Prêt</p>
+  <h2 class="closing-title reveal" style="--delay:60ms">Entrer dans la galerie.</h2>
+  <p class="hint reveal" style="--delay:110ms">Un compte, quelques images, et la recherche fait le reste.</p>
+  <div class="closing-actions reveal" style="--delay:160ms">
+    {% if g.user %}
+      <a class="btn btn-primary" href="{{ url_for('pages.gallery') }}">Voir mes images</a>
+      <a class="btn" href="{{ url_for('pages.search') }}">Lancer une recherche</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Créer un compte</a>
+      <a class="btn" href="{{ url_for('auth.login') }}">Se connecter</a>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

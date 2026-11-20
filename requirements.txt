@@ -1,0 +1,8 @@
+Flask>=3.0
+Flask-RESTful>=0.3.10
+Flask-SQLAlchemy>=3.1
+Pillow>=10.0
+numpy>=1.26
+
+# uniquement pour scripts/import_dataset.py (jeu de donnees GHIM-10K)
+kagglehub>=0.2

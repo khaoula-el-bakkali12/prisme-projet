@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# base et fichiers importes, propres a chaque installation
+instance/
+.cloud-attachments/
+chambre-claire-projet.zip
+prisme-projet.zip

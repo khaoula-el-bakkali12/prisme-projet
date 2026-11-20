@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Créer un compte{% endblock %}
+{% block page_class %}page-auth{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-card">
+    <div class="auth-head">
+      <svg class="brand-mark" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="12" cy="12" r="3.1" fill="currentColor"/>
+        <path d="M12 3.4v5.3M20.4 16.6 15.7 14M3.6 16.6 8.3 14" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+      <h1>Créer un compte</h1>
+      <p class="lede">Chaque compte dispose de sa propre galerie et de ses propres catégories.</p>
+    </div>
+
+    <form method="post" class="stack">
+      <label class="field">
+        <span class="label">Nom</span>
+        <input type="text" name="name" value="{{ name or '' }}" autocomplete="name" maxlength="80" required autofocus>
+      </label>
+      <label class="field">
+        <span class="label">Adresse e-mail</span>
+        <input type="email" name="email" value="{{ email or '' }}" autocomplete="email" required>
+      </label>
+      <label class="field">
+        <span class="label">Mot de passe</span>
+        <input type="password" name="password" autocomplete="new-password" minlength="6" required>
+        <span class="hint">Six caractères minimum.</span>
+      </label>
+      <label class="field">
+        <span class="label">Confirmation</span>
+        <input type="password" name="password_confirm" autocomplete="new-password" minlength="6" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Créer le compte</button>
+    </form>
+
+    <p class="auth-foot">Déjà inscrit ? <a href="{{ url_for('auth.login') }}">Se connecter</a></p>
+  </div>
+</div>
+{% endblock %}

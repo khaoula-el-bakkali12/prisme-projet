@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Services{% endblock %}
+{% block page_class %}page-services{% endblock %}
+{% block content %}
+
+<section class="service-hero">
+  <p class="label reveal">Services</p>
+  <h1 class="reveal" style="--delay:70ms">Ce que l'application<br>sait faire.</h1>
+  <p class="lede reveal" style="--delay:130ms">
+    Six services, une seule collection. Chaque image envoyée est analysée une fois,
+    puis réutilisée par la galerie, les transformations et la recherche.
+  </p>
+</section>
+
+<section class="service-grid">
+  {% set services = [
+    {"n": "01", "title": "Galerie et catalogue", "text": "Parcourez la collection en grille ou en catalogue, ouvrez une image en plein écran, filtrez par nom.", "items": ["envoi multiple", "glisser-déposer", "téléchargement ZIP"]},
+    {"n": "02", "title": "Catégories", "text": "Une arborescence libre, aussi profonde que nécessaire. Le filtre inclut les sous-catégories.", "items": ["sous-catégories", "déplacement par lot", "suppression sans perte"]},
+    {"n": "03", "title": "Transformations", "text": "Recadrage, échelle, rotation, niveaux de gris et symétrie. Chaque opération crée une nouvelle image.", "items": ["recadrage en %", "nouvelle fiche", "original conservé"]},
+    {"n": "04", "title": "Descripteurs", "text": "Couleur et texture calculées localement, puis présentées bloc par bloc dans la fiche de l'image.", "items": ["histogramme", "moments", "palette", "GLCM", "LBP"]},
+    {"n": "05", "title": "Recherche simple", "text": "Une image de référence, cinq blocs pondérés, un classement par distance normalisée.", "items": ["requête par image", "requête par fichier", "poids réglables"]},
+    {"n": "06", "title": "Retour de pertinence", "text": "Vous jugez le résultat, le vecteur de requête est corrigé, la recherche repart.", "items": ["pertinente / hors sujet", "tours successifs", "Rocchio"]}
+  ] %}
+  {% for service in services %}
+    <article class="service-card reveal" style="--delay:{{ (loop.index0 % 2) * 70 }}ms">
+      <p class="num">{{ service["n"] }}</p>
+      <h2>{{ service["title"] }}</h2>
+      <p>{{ service["text"] }}</p>
+      <ul>
+        {% for item in service["items"] %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="band band-api">
+  <div class="band-inner">
+    <div class="api-head">
+      <div>
+        <p class="label reveal">API REST</p>
+        <h2 class="band-title reveal" style="--delay:60ms">Les mêmes services,<br>en JSON.</h2>
+      </div>
+      <p class="hint reveal" style="--delay:110ms">
+        L'interface utilise l'API comme n'importe quel client. Toutes les routes
+        exigent une session ouverte et ne renvoient que vos images.
+      </p>
+    </div>
+
+    <table class="api-table reveal">
+      <thead>
+        <tr><th>Méthode</th><th>Route</th><th>Rôle</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/categories</code></td><td>arborescence et compteurs</td></tr>
+        <tr><td>GET</td><td><code>/api/images</code></td><td>liste filtrée, paginée, triée</td></tr>
+        <tr><td>POST</td><td><code>/api/images</code></td><td>envoi de un ou plusieurs fichiers</td></tr>
+        <tr><td>POST</td><td><code>/api/images/&lt;id&gt;/transform</code></td><td>créer une image transformée</td></tr>
+        <tr><td>GET</td><td><code>/api/images/&lt;id&gt;/descriptors</code></td><td>descripteurs calculés</td></tr>
+        <tr><td>POST</td><td><code>/api/search</code></td><td>recherche par similarité</td></tr>
+        <tr><td>POST</td><td><code>/api/search/feedback</code></td><td>retour de pertinence</td></tr>
+      </tbody>
+    </table>
+
+    <pre class="code reveal"><code>curl -X POST http://127.0.0.1:5000/api/search \
+  -H "Content-Type: application/json" \
+  -b "session=..." \
+  -d '{"image_id": 42, "k": 12,
+       "weights": {"lbp": 0.4, "glcm": 0.35}}'</code></pre>
+
+    <p class="hint reveal">
+      Documentation complète : <a href="{{ url_for('pages.documentation') }}">référence de l'API, descripteurs et méthode de recherche</a>.
+    </p>
+  </div>
+</section>
+
+<section class="closing">
+  <h2 class="closing-title reveal">Essayez sur vos images.</h2>
+  <div class="closing-actions reveal" style="--delay:80ms">
+    <a class="btn btn-primary" href="{{ url_for('pages.gallery') }}">Ouvrir la galerie</a>
+    <a class="btn" href="{{ url_for('pages.documentation') }}">Lire la documentation</a>
+  </div>
+</section>
+
+{% endblock %}

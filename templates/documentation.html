@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Documentation{% endblock %}
+{% block page_class %}page-docs{% endblock %}
+{% block content %}
+
+<div class="docs">
+  <aside class="doc-toc" aria-label="Sommaire">
+    <p class="label">Sommaire</p>
+    <a href="#installation">Installation</a>
+    <a href="#prise-en-main">Prise en main</a>
+    <a href="#descripteurs">Descripteurs</a>
+    <a href="#recherche">Recherche simple</a>
+    <a href="#pertinence">Retour de pertinence</a>
+    <a href="#api">API REST</a>
+    <a href="#dataset">Jeu de données</a>
+    <a href="#structure">Structure</a>
+  </aside>
+
+  <div class="doc-body">
+    <header class="doc-intro reveal">
+      <p class="label">Documentation</p>
+      <h1>Mode d'emploi<br>et méthode.</h1>
+      <p class="lede">
+        Cette page décrit l'installation, l'usage quotidien, les descripteurs
+        calculés, la recherche par similarité et la technique de retour de
+        pertinence retenue pour le projet.
+      </p>
+    </header>
+
+    <section class="doc-section reveal" id="installation">
+      <h2>Installation</h2>
+      <p>Python 3.10 ou plus récent. Les dépendances sont peu nombreuses : Flask,
+        Flask-RESTful, Flask-SQLAlchemy, Pillow et numpy.</p>
+      <pre class="code"><code>pip install -r requirements.txt
+python app.py</code></pre>
+      <p>L'application répond sur <code>http://127.0.0.1:5000</code>. La base SQLite,
+        les images et les vignettes sont créées au premier lancement dans
+        <code>instance/</code> — dossier à exclure d'une remise.</p>
+    </section>
+
+    <section class="doc-section reveal" id="prise-en-main">
+      <h2>Prise en main</h2>
+      <ol>
+        <li><strong>Créer un compte</strong> : chaque compte dispose de sa propre galerie et de son arborescence.</li>
+        <li><strong>Importer</strong> : bouton « Importer » ou glisser-déposer. Les vignettes et les descripteurs sont produits à l'envoi.</li>
+        <li><strong>Ranger</strong> : créez une catégorie, puis une sous-catégorie depuis la barre latérale. Sélectionnez des images pour les déplacer ou les télécharger en archive.</li>
+        <li><strong>Transformer</strong> : dans la fiche d'une image, l'onglet « Transformations » propose recadrage, échelle, rotation, niveaux de gris et symétrie.</li>
+        <li><strong>Chercher</strong> : page « Recherche », choisissez une image de référence, ajustez les poids, lancez, puis affinez.</li>
+      </ol>
+    </section>
+
+    <section class="doc-section reveal" id="descripteurs">
+      <h2>Descripteurs</h2>
+      <p>Chaque bloc est stocké sous forme de vecteur normalisé, de sorte que sa
+        distance reste dans l'intervalle [0, 1] et que les blocs puissent être
+        combinés avec des poids.</p>
+      <table class="api-table">
+        <thead>
+          <tr><th>Bloc</th><th>Contenu</th><th>Distance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Histogramme</td><td>3 × 16 classes RGB, 48 valeurs</td><td>χ²</td></tr>
+          <tr><td>Moments</td><td>moyenne, écart-type, asymétrie par canal</td><td>euclidienne</td></tr>
+          <tr><td>Couleurs dominantes</td><td>palette k-means (5) + signature 4×4×4</td><td>χ²</td></tr>
+          <tr><td>Co-occurrence</td><td>5 propriétés × 4 directions, 20 valeurs</td><td>euclidienne</td></tr>
+          <tr><td>LBP</td><td>motifs uniformes 8 voisins, 59 classes</td><td>χ²</td></tr>
+        </tbody>
+      </table>
+      <p>Les descripteurs sont calculés sur une version réduite à 512 px de côté,
+        avec numpy et Pillow uniquement : aucune dépendance à OpenCV.</p>
+    </section>
+
+    <section class="doc-section reveal" id="recherche">
+      <h2>Recherche simple</h2>
+      <p>La requête peut être une image de la galerie ou un fichier envoyé.
+        Pour chaque image de la base, la distance est la moyenne pondérée des
+        distances par bloc :</p>
+      <p class="formula">d(q, y) = Σ<sub>i</sub> w<sub>i</sub> · d<sub>i</sub>(q, y) / Σ<sub>i</sub> w<sub>i</sub></p>
+      <p>Les poids par défaut ont été réglés par mesure sur GHIM-10K
+        (200 requêtes, précision@10) : 0,15 / 0,05 / 0,05 / 0,35 / 0,40 dans
+        l'ordre histogramme, moments, dominantes, co-occurrence, LBP. Cette
+        pondération atteint 44,2 %, contre 37,5 % avec des poids plus colorés.</p>
+    </section>
+
+    <section class="doc-section reveal" id="pertinence">
+      <h2>Retour de pertinence</h2>
+      <p>La technique retenue est la <strong>modification du vecteur de requête</strong>
+        (<em>Query Vector Modification</em>), issue de Rocchio et adaptée à la
+        recherche d'images par les systèmes MARS et MindReader. À chaque tour, le
+        vecteur est déplacé vers les images pertinentes et éloigné des autres :</p>
+      <p class="formula">X<sup>j+1</sup> = α·X<sup>j</sup> + β·moyenne(R) − γ·moyenne(N)</p>
+      <p>avec <em>R</em> l'ensemble des images marquées pertinentes, <em>N</em> celles
+        marquées hors sujet, et α = 1,0, β = 0,6, γ = 0,25. Cette formulation
+        correspond à l'équation (2) du papier <em>Reweighing Strategies for
+        Relevance Feedback in CBIR</em> (Renuka Devi SM, IJARCCE 2016), qui compare
+        aussi des stratégies de repondération des blocs (types 1 à 3, facteur
+        perturbateur de Fisher) : ici la repondération reste manuelle, via les
+        curseurs, et seule la modification du vecteur est automatique.</p>
+      <p>Après modification, chaque bloc est ramené dans son domaine valide : les
+        histogrammes restent positifs et de somme 1, les autres blocs restent dans
+        [0, 1]. L'état du tour est conservé côté serveur, si bien que le tour
+        suivant repart du vecteur corrigé.</p>
+      <p>Mesure sur GHIM-10K en simulant un utilisateur qui juge les cinq
+        premières images : la précision@10 passe de 51,6 % à 54,7 % après un tour
+        (167 simulations). Le papier observe la même progression lente de QVM
+        (42,6 % à 52,8 % en sept tours) et montre que les stratégies de
+        repondération progressent plus vite : c'est la piste d'amélioration
+        naturelle du projet.</p>
+    </section>
+
+    <section class="doc-section reveal" id="api">
+      <h2>API REST</h2>
+      <p>Écrite avec Flask-RESTful. Les routes sont protégées par la session et
+        les ressources sont filtrées par propriétaire.</p>
+      <table class="api-table">
+        <thead><tr><th>Méthode</th><th>Route</th><th>Paramètres principaux</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td><code>/api/categories</code></td><td>—</td></tr>
+          <tr><td>POST</td><td><code>/api/categories</code></td><td><code>name</code>, <code>parent_id</code></td></tr>
+          <tr><td>PATCH</td><td><code>/api/categories/&lt;id&gt;</code></td><td><code>name</code>, <code>parent_id</code></td></tr>
+          <tr><td>DELETE</td><td><code>/api/categories/&lt;id&gt;</code></td><td>—</td></tr>
+          <tr><td>GET</td><td><code>/api/images</code></td><td><code>category_id</code>, <code>q</code>, <code>sort</code>, <code>page</code></td></tr>
+          <tr><td>POST</td><td><code>/api/images</code></td><td><code>files</code>, <code>category_id</code></td></tr>
+          <tr><td>PATCH</td><td><code>/api/images</code></td><td><code>ids</code>, <code>category_id</code></td></tr>
+          <tr><td>DELETE</td><td><code>/api/images</code></td><td><code>ids</code></td></tr>
+          <tr><td>GET</td><td><code>/api/images/&lt;id&gt;</code></td><td>—</td></tr>
+          <tr><td>POST</td><td><code>/api/images/&lt;id&gt;/transform</code></td><td><code>op</code>, <code>params</code></td></tr>
+          <tr><td>GET</td><td><code>/api/images/&lt;id&gt;/descriptors</code></td><td><code>refresh=1</code></td></tr>
+          <tr><td>GET</td><td><code>/api/images/&lt;id&gt;/similar</code></td><td><code>k</code></td></tr>
+          <tr><td>POST</td><td><code>/api/search</code></td><td><code>image_id</code> ou fichier, <code>weights</code>, <code>k</code></td></tr>
+          <tr><td>POST</td><td><code>/api/search/feedback</code></td><td><code>session_id</code>, <code>relevant</code>, <code>irrelevant</code></td></tr>
+        </tbody>
+      </table>
+      <p>Les fichiers sont servis par <code>/api/images/&lt;id&gt;/file</code> (affichage),
+        <code>/thumb</code> (vignette) et <code>/download</code> (téléchargement).</p>
+    </section>
+
+    <section class="doc-section reveal" id="dataset">
+      <h2>Jeu de données GHIM-10K</h2>
+      <p>Le jeu de référence du projet contient 10 000 images en 20 catégories de
+        500 (300 × 400 ou 400 × 300). Le script d'import télécharge le jeu avec
+        <code>kagglehub</code>, crée une catégorie par sous-dossier et ignore les
+        images déjà présentes :</p>
+      <pre class="code"><code>python scripts/import_dataset.py --email vous@exemple.fr --password motdepasse --all
+# ou, sur un dossier déjà téléchargé :
+python scripts/import_dataset.py --email vous@exemple.fr --path C:/GHIM-10K --limit 50</code></pre>
+    </section>
+
+    <section class="doc-section reveal" id="structure">
+      <h2>Structure</h2>
+      <pre class="code"><code>app.py                  point d'entrée
+gallery/
+  descriptors.py        couleur, GLCM, LBP
+  search.py             distances, index mémoire, Rocchio
+  transforms.py         recadrage, échelle, rotation, gris, symétrie
+  api.py                ressources Flask-RESTful
+  pages.py, auth.py     pages HTML et sessions
+templates/              gabarits Jinja
+static/css, static/js   interface et animations
+scripts/                import du jeu de données
+tests/                  tests de l'API</code></pre>
+      <p>Le dossier <code>instance/</code> (base SQLite, images, vignettes) et les
+        dossiers générés (<code>__pycache__</code>, <code>.pytest_cache</code>)
+        ne font pas partie du code à rendre.</p>
+    </section>
+  </div>
+</div>
+
+{% endblock %}

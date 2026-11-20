@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Galerie{% endblock %}
+{% block content %}
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <h2 class="label">Catégories</h2>
+      <button id="new-category" class="icon-btn" title="Nouvelle catégorie" aria-label="Nouvelle catégorie">{{ icon('plus', 16) }}</button>
+    </div>
+
+    <form id="category-form" class="inline-form" hidden>
+      <input type="text" name="name" id="category-name" placeholder="Nom de la catégorie" maxlength="120" required>
+      <p class="hint" id="category-parent-hint" hidden></p>
+      <div class="inline-form-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Créer</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-cancel>Annuler</button>
+      </div>
+    </form>
+
+    <nav class="tree" id="tree" aria-label="Arborescence des catégories">
+      <p class="hint">Chargement…</p>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="hint" id="library-summary">{{ total }} image{{ 's' if total != 1 }}</p>
+    </div>
+  </aside>
+
+  <section class="content">
+    <div class="content-head">
+      <div>
+        <p class="label" id="breadcrumb">Toutes les images</p>
+        <h1 class="page-title" id="category-title">Galerie</h1>
+        <p class="meta" id="category-meta"></p>
+      </div>
+      <div class="content-actions">
+        <input type="file" id="file-input" accept="image/*" multiple hidden>
+        <button type="button" class="btn btn-primary" id="upload-button">{{ icon('upload', 16) }} Importer</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="search" id="search-box" placeholder="Filtrer par nom…" aria-label="Filtrer par nom">
+        <select id="sort-select" class="select" aria-label="Trier">
+          <option value="recent">Plus récentes</option>
+          <option value="oldest">Plus anciennes</option>
+          <option value="name">Nom (A → Z)</option>
+        </select>
+      </div>
+      <div class="view-switch" role="group" aria-label="Mode d'affichage">
+        <button type="button" data-view="grid" class="is-active">Grille</button>
+        <button type="button" data-view="catalogue">Catalogue</button>
+      </div>
+      <div class="selection-bar" id="selection-bar" hidden>
+        <span id="selection-count" class="selection-count"></span>
+        <button type="button" class="btn btn-sm" id="move-button">Déplacer vers…</button>
+        <button type="button" class="btn btn-sm" id="download-selection">Télécharger</button>
+        <button type="button" class="btn btn-sm btn-danger" id="delete-selection">Supprimer</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-selection" aria-label="Annuler la sélection">{{ icon('x', 14) }}</button>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <div class="grid" id="grid"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <p class="label">Collection vide</p>
+        <h2>Aucune image pour l'instant</h2>
+        <p class="hint">
+          Déposez des fichiers ici ou utilisez le bouton « Importer ».<br>
+          Pour partir du jeu GHIM-10K : <code>python scripts/import_dataset.py --email {{ g.user.email }}</code>
+        </p>
+      </div>
+      <div class="load-more">
+        <button type="button" class="btn" id="load-more" hidden>Charger les images suivantes</button>
+      </div>
+      <p class="upload-status" id="upload-status" hidden></p>
+    </div>
+  </section>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fermer la visionneuse">×</button>
+  <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Image précédente">{{ icon('chevron', 20) }}</button>
+  <figure class="lightbox-figure">
+    <img id="lightbox-image" src="" alt="">
+    <figcaption>
+      <span id="lightbox-caption"></span>
+      <span class="lightbox-counter" id="lightbox-counter"></span>
+      <a class="btn btn-sm" id="lightbox-open" href="#">Ouvrir la fiche</a>
+    </figcaption>
+  </figure>
+  <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Image suivante">{{ icon('chevron', 20) }}</button>
+</div>
+
+<div class="modal" id="move-modal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="move-title">
+    <div class="modal-head">
+      <h2 id="move-title">Déplacer les images</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer">{{ icon('x', 16) }}</button>
+    </div>
+    <label class="field">
+      <span class="label">Catégorie de destination</span>
+      <select id="move-target"></select>
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+      <button type="button" class="btn btn-primary" id="confirm-move">Déplacer</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/gallery.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ photo.name }}{% endblock %}
+{% block content %}
+<div class="detail" id="detail" data-photo="{{ photo.id }}">
+  <div class="detail-media">
+    <a class="back-link" href="{{ url_for('pages.gallery') }}">{{ icon('arrow-left', 15) }} Retour à la galerie</a>
+
+    <figure class="photo-frame">
+      <div class="photo-stage" id="photo-stage">
+        <img id="photo-image" src="{{ url_for('api.photo_file', photo_id=photo.id) }}" alt="{{ photo.name }}">
+        <div class="crop-overlay" id="crop-overlay" hidden></div>
+      </div>
+    </figure>
+
+    <div class="detail-meta">
+      <p class="meta">{{ photo.width }} × {{ photo.height }} px · {{ photo.size|filesize }} · {{ photo.content_type.split('/')[-1]|upper }}</p>
+      <p class="meta">
+        Ajoutée le {{ photo.created_at.strftime('%d/%m/%Y') }}
+        {% if photo.category %} · <span id="photo-category">{{ photo.category.name }}</span>{% else %} · <span id="photo-category">Non classée</span>{% endif %}
+        {% if photo.source_id %} · issue d'une transformation{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <aside class="detail-side">
+    <div class="detail-head">
+      <h1 class="page-title" id="photo-title">{{ photo.name }}</h1>
+      <button type="button" class="icon-btn" id="rename-button" title="Renommer" aria-label="Renommer">✎</button>
+    </div>
+
+    <div class="detail-actions">
+      <a class="btn" id="download-link" href="{{ url_for('api.photo_download', photo_id=photo.id) }}">{{ icon('download', 15) }} Télécharger</a>
+      <button type="button" class="btn btn-danger" id="delete-photo">{{ icon('trash', 15) }} Supprimer</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab is-active" data-tab="descriptors" role="tab">Descripteurs</button>
+      <button type="button" class="tab" data-tab="transform" role="tab">Transformations</button>
+      <button type="button" class="tab" data-tab="similar" role="tab">Similaires</button>
+    </div>
+
+    <section class="tab-panel" id="panel-descriptors">
+      <p class="hint" id="descriptors-status">Calcul des descripteurs…</p>
+      <div id="descriptors"></div>
+    </section>
+
+    <section class="tab-panel" id="panel-transform" hidden>
+      <p class="hint">Les transformations créent une nouvelle image : l'originale est conservée.</p>
+
+      <form class="transform" data-op="crop">
+        <div class="transform-head">
+          <h3>{{ icon('crop', 15) }} Recadrage</h3>
+          <span class="hint">en % de l'image</span>
+        </div>
+        <div class="grid-4">
+          <label class="field"><span class="label">X</span><input type="number" name="x" value="10" min="0" max="99" step="1"></label>
+          <label class="field"><span class="label">Y</span><input type="number" name="y" value="10" min="0" max="99" step="1"></label>
+          <label class="field"><span class="label">Largeur</span><input type="number" name="width" value="80" min="1" max="100" step="1"></label>
+          <label class="field"><span class="label">Hauteur</span><input type="number" name="height" value="80" min="1" max="100" step="1"></label>
+        </div>
+        <button type="submit" class="btn btn-sm">Créer l'image recadrée</button>
+      </form>
+
+      <form class="transform" data-op="resize">
+        <div class="transform-head">
+          <h3>{{ icon('scale', 15) }} Changement d'échelle</h3>
+        </div>
+        <label class="field">
+          <span class="label">Échelle <output id="scale-value">100 %</output></span>
+          <input type="range" name="scale" min="10" max="300" step="5" value="100">
+        </label>
+        <button type="submit" class="btn btn-sm">Créer l'image redimensionnée</button>
+      </form>
+
+      <form class="transform" data-op="rotate">
+        <div class="transform-head">
+          <h3>{{ icon('rotate', 15) }} Rotation</h3>
+        </div>
+        <label class="field">
+          <span class="label">Angle <output id="angle-value">90°</output></span>
+          <input type="range" name="angle" min="-180" max="180" step="15" value="90">
+        </label>
+        <button type="submit" class="btn btn-sm">Créer l'image pivotée</button>
+      </form>
+
+      <form class="transform" data-op="grayscale">
+        <div class="transform-head">
+          <h3>{{ icon('contrast', 15) }} Niveaux de gris</h3>
+        </div>
+        <button type="submit" class="btn btn-sm">Créer la version en noir et blanc</button>
+      </form>
+
+      <form class="transform" data-op="flip">
+        <div class="transform-head">
+          <h3>{{ icon('flip', 15) }} Symétrie</h3>
+        </div>
+        <label class="field">
+          <span class="label">Axe</span>
+          <select name="direction">
+            <option value="horizontal">Horizontal</option>
+            <option value="vertical">Vertical</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-sm">Créer l'image en miroir</button>
+      </form>
+    </section>
+
+    <section class="tab-panel" id="panel-similar" hidden>
+      <p class="hint">Images les plus proches selon les descripteurs de couleur et de texture.</p>
+      <div class="grid grid-small" id="similar-grid"></div>
+      <p class="hint" id="similar-status" hidden></p>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/image.js') }}"></script>
+{% endblock %}

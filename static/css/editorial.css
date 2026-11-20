@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Prisme — documentation, catalogue et visionneuse
+   ========================================================================== */
+
+/* --- documentation ------------------------------------------------------ */
+.docs {
+  display: grid; grid-template-columns: 214px minmax(0, 1fr);
+  gap: 52px; max-width: 1180px; margin: 0 auto; padding: 58px 28px 96px;
+  align-items: start;
+}
+.doc-toc {
+  position: sticky; top: 96px; display: grid; gap: 4px;
+  border-left: 1px solid var(--line); padding-left: 16px;
+}
+.doc-toc .label { margin-bottom: 8px; }
+.doc-toc a { font-size: 13px; color: var(--ink-faint); padding: 3px 0; }
+.doc-toc a:hover { color: var(--ink); }
+.doc-body { display: grid; gap: 42px; max-width: 780px; }
+.doc-intro h1 { font-size: clamp(34px, 4.4vw, 52px); line-height: 1.02; margin: 14px 0 18px; }
+.doc-section { scroll-margin-top: 92px; display: grid; gap: 12px; }
+.doc-section h2 {
+  font-size: 27px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.doc-section h3 { font-size: 17px; margin-top: 8px; }
+.doc-section p, .doc-section li { color: var(--ink-soft); font-size: 14.5px; line-height: 1.7; }
+.doc-section ul, .doc-section ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; }
+.doc-section .api-table { margin: 2px 0; }
+.formula {
+  background: var(--surface-alt); border: 1px solid var(--line);
+  border-left: 3px solid var(--accent); padding: 15px 18px;
+  font-family: var(--serif); font-size: 16px; color: var(--ink);
+}
+
+/* --- galerie : modes d'affichage ---------------------------------------- */
+.view-switch {
+  display: inline-flex; border: 1px solid var(--line-strong);
+  border-radius: 3px; overflow: hidden; background: var(--surface);
+}
+.view-switch button {
+  border: 0; background: transparent; padding: 6px 12px;
+  font-size: 12.5px; color: var(--ink-faint); cursor: pointer;
+}
+.view-switch button:hover { color: var(--ink); }
+.view-switch button.is-active { background: var(--ink); color: #f7f4ed; }
+
+.photo-card { animation: cardIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 24ms); }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+#grid.view-catalogue { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.view-catalogue .photo-card { display: grid; grid-template-columns: 224px minmax(0, 1fr); align-items: center; }
+.view-catalogue .card-media { aspect-ratio: 16 / 9; }
+.view-catalogue .card-media img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.view-catalogue .photo-card:hover .card-media img { transform: scale(1.03); }
+.view-catalogue .card-body { padding: 0 22px; display: grid; gap: 5px; }
+.view-catalogue .card-title { font-family: var(--serif); font-size: 19px; }
+.view-catalogue .card-meta { font-size: 12.5px; }
+.view-catalogue .card-check { opacity: 1; }
+
+/* --- visionneuse --------------------------------------------------------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 90; display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center;
+  padding: 34px; background: rgba(18, 16, 14, 0.95);
+  animation: lightboxIn 0.28s ease both;
+}
+@keyframes lightboxIn { from { opacity: 0; } to { opacity: 1; } }
+.lightbox-figure { margin: 0; display: grid; gap: 14px; justify-items: center; min-width: 0; }
+.lightbox-figure img {
+  max-width: 100%; max-height: 76vh; display: block;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55); background: #100f0d;
+}
+.lightbox-figure figcaption {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  justify-content: center; color: #ded8ca; font-size: 13px;
+}
+.lightbox-counter { font-size: 11px; letter-spacing: 0.12em; color: #9a927f; }
+.lightbox-close {
+  position: absolute; top: 16px; right: 20px; width: 38px; height: 38px;
+  border: 0; background: none; color: #e9e3d6; font-size: 26px;
+  line-height: 1; cursor: pointer;
+}
+.lightbox-close:hover { color: #fff; }
+.lightbox-nav {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(244, 241, 233, 0.32);
+  background: rgba(244, 241, 233, 0.06); color: #f2eee4;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.lightbox-nav:hover { background: rgba(244, 241, 233, 0.16); }
+.lightbox-prev { justify-self: start; }
+.lightbox-prev .icon { transform: rotate(180deg); }
+.lightbox-next { justify-self: end; }
+.lightbox-figure figcaption .btn {
+  background: transparent; border-color: rgba(244, 241, 233, 0.38); color: #f2eee4;
+}
+.lightbox-figure figcaption .btn:hover {
+  background: rgba(244, 241, 233, 0.14);
+  border-color: rgba(244, 241, 233, 0.6); color: #fff;
+}
+
+/* --- identité visuelle --------------------------------------------------- */
+.brand { flex: 0 0 auto; white-space: nowrap; }
+.brand .brand-mark { width: 24px; height: 24px; display: block; flex: 0 0 auto; }
+.nav { min-width: 0; }
+.footer-title { display: flex; align-items: center; gap: 8px; }
+.footer-title img { display: block; }
+.auth-logo { display: block; margin: 0 auto 14px; }
+
+/* --- adaptations --------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .docs { grid-template-columns: 1fr; gap: 26px; }
+  .doc-toc {
+    position: static; display: flex; flex-wrap: wrap; gap: 14px;
+    border-left: 0; border-top: 1px solid var(--line); padding: 12px 0 0;
+  }
+  .doc-toc .label { width: 100%; margin: 0; }
+  .doc-body { max-width: none; }
+}
+
+@media (max-width: 900px) {
+  .hero { padding: 54px 18px 40px; }
+  .steps { padding: 54px 18px; }
+  .steps-grid { grid-template-columns: 1fr; gap: 26px; }
+  .service-hero { padding: 50px 18px 28px; }
+  .service-grid { grid-template-columns: 1fr; padding: 30px 18px; }
+  .band-inner { padding: 54px 18px; }
+  .closing { padding: 60px 18px 70px; }
+  .page-auth { min-height: auto; padding: 40px 18px 60px; }
+  .site-footer { padding: 36px 18px 22px; }
+  .lightbox { padding: 18px; grid-template-columns: 40px minmax(0, 1fr) 40px; }
+}
+
+@media (max-width: 760px) {
+  #grid.view-catalogue .photo-card { grid-template-columns: 132px minmax(0, 1fr); }
+  .view-catalogue .card-body { padding: 0 14px; }
+  .view-catalogue .card-title { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .strip-track { animation: none; }
+  .photo-card { animation: none; }
+}

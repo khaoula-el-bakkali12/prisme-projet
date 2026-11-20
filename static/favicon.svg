@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Prisme">
+  <rect width="48" height="48" rx="7" fill="#faf8f3"/>
+  <defs>
+    <linearGradient id="spectre" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b1543a"/>
+      <stop offset=".28" stop-color="#c0923c"/>
+      <stop offset=".54" stop-color="#7b8f57"/>
+      <stop offset=".78" stop-color="#47798a"/>
+      <stop offset="1" stop-color="#6a5487"/>
+    </linearGradient>
+    <clipPath id="triangle">
+      <path d="M24 8 L42 39 L6 39 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#triangle)">
+    <rect x="0" y="31" width="48" height="8" fill="url(#spectre)"/>
+  </g>
+  <path d="M24 8 L42 39 L6 39 Z" fill="none" stroke="#2b2823" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

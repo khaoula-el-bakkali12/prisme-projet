@@ -1,0 +1,23 @@
+{% macro icon(name, size=18) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {%- if name == 'plus' -%}<path d="M12 5.5v13M5.5 12h13"/>
+  {%- elif name == 'search' -%}<circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.2 4.2"/>
+  {%- elif name == 'upload' -%}<path d="M12 16V4.8M7.6 9.2 12 4.8l4.4 4.4"/><path d="M4.5 15.5v3.2c0 .7.6 1.3 1.3 1.3h12.4c.7 0 1.3-.6 1.3-1.3v-3.2"/>
+  {%- elif name == 'download' -%}<path d="M12 4.5v11.2M7.6 11.3 12 15.7l4.4-4.4"/><path d="M4.5 16.2v2.5c0 .7.6 1.3 1.3 1.3h12.4c.7 0 1.3-.6 1.3-1.3v-2.5"/>
+  {%- elif name == 'trash' -%}<path d="M4.8 6.6h14.4M9.4 6.6V4.9h5.2v1.7M7 6.6l.8 12.1c0 .8.6 1.4 1.4 1.4h5.6c.8 0 1.4-.6 1.4-1.4L17 6.6"/>
+  {%- elif name == 'folder' -%}<path d="M4 7.2c0-.9.7-1.6 1.6-1.6h3.1l1.8 2.1h7.9c.9 0 1.6.7 1.6 1.6v8.3c0 .9-.7 1.6-1.6 1.6H5.6c-.9 0-1.6-.7-1.6-1.6Z"/>
+  {%- elif name == 'arrow-left' -%}<path d="M19 12H5.4M11 5.6 4.6 12l6.4 6.4"/>
+  {%- elif name == 'x' -%}<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>
+  {%- elif name == 'check' -%}<path d="m5.4 12.6 4.4 4.4 8.8-9.6"/>
+  {%- elif name == 'image' -%}<rect x="3.8" y="4.8" width="16.4" height="14.4" rx="1.4"/><circle cx="8.8" cy="9.6" r="1.5"/><path d="m4.4 16.6 4.3-4.2 3.4 3.3 3.1-3.1 4.6 4.4"/>
+  {%- elif name == 'refresh' -%}<path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.4 4.4v4.2h-4.2"/>
+  {%- elif name == 'chevron' -%}<path d="m9.5 5.8 6.2 6.2-6.2 6.2"/>
+  {%- elif name == 'crop' -%}<path d="M6.5 3.5v14h14"/><path d="M3.5 6.5h14v14"/>
+  {%- elif name == 'scale' -%}<path d="M4.5 19.5 19.5 4.5M4.5 10V4.5H10M19.5 14v5.5H14"/>
+  {%- elif name == 'rotate' -%}<path d="M4.6 12a7.4 7.4 0 1 0 2.3-5.4"/><path d="M4.2 4.2v4.4h4.4"/>
+  {%- elif name == 'contrast' -%}<circle cx="12" cy="12" r="7.6"/><path d="M12 4.4v15.2a7.6 7.6 0 0 0 0-15.2Z" fill="currentColor" stroke="none"/>
+  {%- elif name == 'flip' -%}<path d="M12 3.6v16.8"/><path d="M8.8 7.4 4 12l4.8 4.6V7.4ZM15.2 7.4 20 12l-4.8 4.6V7.4Z"/>
+  {%- elif name == 'sliders' -%}<path d="M5 6h9M18 6h1M5 12h3M12 12h7M5 18h9M18 18h1"/><circle cx="16" cy="6" r="1.8"/><circle cx="10" cy="12" r="1.8"/><circle cx="16" cy="18" r="1.8"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}
