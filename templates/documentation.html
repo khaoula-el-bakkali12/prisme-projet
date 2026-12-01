@@ -90,7 +90,10 @@ python app.py</code></pre>
         vecteur est déplacé vers les images pertinentes et éloigné des autres :</p>
       <p class="formula">X<sup>j+1</sup> = α·X<sup>j</sup> + β·moyenne(R) − γ·moyenne(N)</p>
       <p>avec <em>R</em> l'ensemble des images marquées pertinentes, <em>N</em> celles
-        marquées hors sujet, et α = 1,0, β = 0,6, γ = 0,25. Cette formulation
+        marquées hors sujet, et α = 1,0, β = 0,6, γ = 0,25. Le résultat est divisé
+        par α + β − γ (en ne comptant β et γ que si le groupe est fourni) : la
+        distance étant euclidienne, le vecteur garde ainsi l'échelle des images de
+        la base au lieu de grossir de 35 % à chaque tour. Cette formulation
         correspond à l'équation (2) du papier <em>Reweighing Strategies for
         Relevance Feedback in CBIR</em> (Renuka Devi SM, IJARCCE 2016), qui compare
         aussi des stratégies de repondération des blocs (types 1 à 3, facteur
@@ -127,6 +130,7 @@ python app.py</code></pre>
           <tr><td>POST</td><td><code>/api/images/&lt;id&gt;/transform</code></td><td><code>op</code>, <code>params</code></td></tr>
           <tr><td>GET</td><td><code>/api/images/&lt;id&gt;/descriptors</code></td><td><code>refresh=1</code></td></tr>
           <tr><td>GET</td><td><code>/api/images/&lt;id&gt;/similar</code></td><td><code>k</code></td></tr>
+          <tr><td>POST</td><td><code>/api/descriptors</code></td><td><code>files</code> (un ou plusieurs) et/ou <code>ids</code>, <code>include_vectors</code>, <code>refresh</code></td></tr>
           <tr><td>POST</td><td><code>/api/search</code></td><td><code>image_id</code> ou fichier, <code>weights</code>, <code>k</code></td></tr>
           <tr><td>POST</td><td><code>/api/search/feedback</code></td><td><code>session_id</code>, <code>relevant</code>, <code>irrelevant</code></td></tr>
         </tbody>

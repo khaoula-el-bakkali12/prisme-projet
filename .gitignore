@@ -9,3 +9,7 @@ instance/
 .cloud-attachments/
 chambre-claire-projet.zip
 prisme-projet.zip
+
+# jeu de donnees GHIM-10K telecharge localement
+archive (1)/
+evaluation/

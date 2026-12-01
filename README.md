@@ -12,7 +12,7 @@ descripteurs de couleur et de texture.
 
 ```bash
 pip install -r requirements.txt
-python app.py
+python app.py              # FLASK_DEBUG=1 python app.py pour le mode debug
 ```
 
 L'application est disponible sur <http://127.0.0.1:5000>. La base SQLite et les
@@ -87,21 +87,40 @@ s'il le souhaite, celles qui ne le sont pas. Le vecteur de requête est alors
 modifié (formule de Rocchio), puis la recherche est relancée :
 
 ```
-q' = α·q + β·moyenne(P) − γ·moyenne(N)
+q' = (α·q + β·moyenne(P) − γ·moyenne(N)) / (α + β − γ)
 ```
 
 avec `q` le vecteur courant, `P` l'ensemble des images pertinentes, `N` celui
-des images non pertinentes, et `α = 1,0`, `β = 0,6`, `γ = 0,25`. Le résultat est
-ramené dans le domaine valide de chaque bloc : les histogrammes restent
+des images non pertinentes, et `α = 1,0`, `β = 0,6`, `γ = 0,25`. La division par la somme des coefficients utilisés (β ou γ
+seulement si le groupe correspondant est fourni) garde le vecteur à la même
+échelle que les images de la base : sans elle, les blocs de moments et de
+co-occurrence seraient multipliés par 1,35 à chaque tour. Le résultat est
+ensuite ramené dans le domaine valide de chaque bloc : les histogrammes restent
 positifs et de somme 1, les autres blocs restent dans `[0, 1]`.
 
 Chaque tour réutilise le vecteur modifié du tour précédent (voir
 `gallery/search.py` et `POST /api/search/feedback`). L'état de la recherche est
 conservé côté serveur dans la table `search_sessions`.
 
-Sur GHIM-10K, en simulant un utilisateur qui juge les cinq premières images
-retournées, un tour de retour de pertinence fait passer la précision@10 de
-51,6 % à 54,7 % (167 simulations).
+Depuis la fiche d'une image, le bouton « Affiner avec le retour de
+pertinence » ouvre la recherche avec cette image comme requête
+(`/recherche?image=<id>`). Le sélecteur d'image de référence se filtre par
+catégorie et par nom, avec pagination.
+
+## Évaluation
+
+```bash
+python scripts/evaluate.py --email moi@exemple.fr --scope 25 --iterations 7
+```
+
+Reprend le protocole de l'article : pour chaque requête (10 par catégorie par
+défaut), un utilisateur simulé juge les `scope` images retournées (pertinente
+= même catégorie), le vecteur est modifié par QVM et la recherche relancée.
+Le script écrit dans `evaluation/` la précision par itération et la
+précision@n (CSV + graphiques SVG) et un résumé. `--no-negative` n'utilise
+que les images pertinentes ; `--alpha`, `--beta`, `--gamma` changent les
+coefficients. Le chapitre 5 du rapport reprend automatiquement ces résultats
+à la génération suivante.
 
 ## Performances
 
@@ -144,6 +163,7 @@ Toutes les routes `/api/...` exigent une session ouverte.
 | PATCH | `/api/images/<id>` | renommer, changer de catégorie |
 | DELETE | `/api/images/<id>` | supprimer |
 | GET | `/api/images/<id>/descriptors` | descripteurs (`?refresh=1` pour recalculer) |
+| POST | `/api/descriptors` | calcul des descripteurs d'une ou plusieurs images : fichiers multipart (`files`, non ajoutés à la galerie) et/ou `ids` de la galerie ; `include_vectors`, `refresh` |
 | GET | `/api/images/<id>/similar` | recherche simple depuis cette image |
 | POST | `/api/images/<id>/transform` | créer une image transformée |
 | GET | `/api/images/<id>/file` `/thumb` `/download` | fichiers |
@@ -167,6 +187,7 @@ gallery/
 templates/               gabarits Jinja
 static/css, static/js    interface
 scripts/import_dataset.py  import GHIM-10K ou dossier local
+scripts/evaluate.py        précision par itération du retour de pertinence
 tests/test_app.py        tests de l'API
 rapport/                 générateur du rapport académique (PDF)
 ```

@@ -200,8 +200,9 @@
 
   async function loadDescriptors() {
     try {
-      const data = await API.get("/api/images/" + photoId + "/descriptors");
-      renderDescriptors(data.display);
+      // service REST de calcul des descripteurs (accepte aussi plusieurs images)
+      const data = await API.post("/api/descriptors", { ids: [photoId], include_vectors: false });
+      renderDescriptors(data.descriptors[0].display);
     } catch (error) {
       dom.descriptorsStatus.textContent = error.message;
     }

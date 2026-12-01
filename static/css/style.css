@@ -449,6 +449,9 @@ output { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .chip.is-on { background: var(--accent); border-color: var(--accent); color: #f8f6f0; }
 .chip[data-judge="irrelevant"].is-on { background: #8b3a30; border-color: #8b3a30; }
 
+.picker-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.picker-filters select, .picker-filters input { flex: 1 1 180px; min-width: 0; }
+.picker-more { display: flex; justify-content: center; margin-top: 12px; }
 .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .picker-grid button { padding: 0; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-alt); cursor: pointer; overflow: hidden; }
 .picker-grid button:hover { border-color: var(--accent); }

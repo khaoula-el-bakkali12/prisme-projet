@@ -35,6 +35,9 @@
     pickerModal: document.getElementById("picker-modal"),
     pickerGrid: document.getElementById("picker-grid"),
     pickerStatus: document.getElementById("picker-status"),
+    pickerCategory: document.getElementById("picker-category"),
+    pickerTerm: document.getElementById("picker-term"),
+    pickerMore: document.getElementById("picker-more"),
   };
 
   /* --- poids -------------------------------------------------------------- */
@@ -71,37 +74,105 @@
     );
   }
 
-  async function openPicker() {
-    dom.pickerModal.hidden = false;
-    dom.pickerGrid.replaceChildren();
+  /* Sélecteur : filtre par catégorie (et sous-catégories), par nom, pagination. */
+  const picker = { page: 0, loading: false, categoriesLoaded: false, timer: null };
+
+  function selectQuery(photo) {
+    state.query = { kind: "photo", id: photo.id, name: photo.name, thumb: photo.thumb };
+    dom.pickerModal.hidden = true;
+    renderPreview();
+    clearResults();
+    dom.status.textContent = "Image de référence choisie. Lancez la recherche.";
+  }
+
+  async function loadPickerCategories() {
+    if (picker.categoriesLoaded) return;
+    try {
+      const data = await API.get("/api/categories");
+      const add = (nodes, depth) => {
+        nodes.forEach((node) => {
+          const prefix = depth ? "  ".repeat(depth) + "└ " : "";
+          dom.pickerCategory.append(
+            h("option", { value: String(node.id), text: prefix + node.name + " (" + node.photo_count + ")" })
+          );
+          add(node.children || [], depth + 1);
+        });
+      };
+      add(data.tree || [], 0);
+      if (data.uncategorized) {
+        dom.pickerCategory.append(h("option", { value: "none", text: "Non classées (" + data.uncategorized + ")" }));
+      }
+      picker.categoriesLoaded = true;
+    } catch (error) {
+      /* le filtre reste sur « Toutes les catégories » */
+    }
+  }
+
+  async function loadPickerPage(reset) {
+    if (picker.loading) return;
+    picker.loading = true;
+    if (reset) {
+      picker.page = 0;
+      dom.pickerGrid.replaceChildren();
+    }
     dom.pickerStatus.hidden = false;
     dom.pickerStatus.textContent = "Chargement…";
+    dom.pickerMore.hidden = true;
+
+    const params = new URLSearchParams({
+      per_page: "60",
+      page: String(picker.page + 1),
+      sort: "name",
+      category_id: dom.pickerCategory.value,
+      recursive: "1",
+    });
+    const term = dom.pickerTerm.value.trim();
+    if (term) params.set("q", term);
+
     try {
-      const data = await API.get("/api/images?per_page=60&sort=recent");
-      if (!data.images.length) {
-        dom.pickerStatus.textContent = "La galerie est vide : importez d'abord des images.";
-        return;
-      }
+      const data = await API.get("/api/images?" + params.toString());
+      picker.page += 1;
       data.images.forEach((photo) => {
         dom.pickerGrid.append(
           h(
             "button",
-            {
-              type: "button",
-              title: photo.name,
-              onclick: () => {
-                state.query = { kind: "photo", id: photo.id, name: photo.name, thumb: photo.thumb };
-                dom.pickerModal.hidden = true;
-                renderPreview();
-              },
-            },
+            { type: "button", title: photo.name, onclick: () => selectQuery(photo) },
             h("img", { src: photo.thumb, alt: photo.name, loading: "lazy" })
           )
         );
       });
-      dom.pickerStatus.hidden = true;
+      if (!data.total) {
+        dom.pickerStatus.textContent = term || dom.pickerCategory.value !== "all"
+          ? "Aucune image ne correspond à ce filtre."
+          : "La galerie est vide : importez d'abord des images.";
+      } else {
+        const shown = dom.pickerGrid.children.length;
+        dom.pickerStatus.textContent = shown + " image(s) affichée(s) sur " + data.total;
+      }
+      dom.pickerMore.hidden = !data.has_more;
     } catch (error) {
       dom.pickerStatus.textContent = error.message;
+    } finally {
+      picker.loading = false;
+    }
+  }
+
+  async function openPicker() {
+    dom.pickerModal.hidden = false;
+    await loadPickerCategories();
+    loadPickerPage(true);
+  }
+
+  /* /recherche?image=<id> : image de référence choisie depuis la fiche image */
+  async function preselectFromUrl() {
+    const id = Number(new URLSearchParams(window.location.search).get("image"));
+    if (!id) return;
+    try {
+      const data = await API.get("/api/images/" + id);
+      selectQuery(data.image);
+      runSearch();
+    } catch (error) {
+      toast(error.message, "error");
     }
   }
 
@@ -238,7 +309,7 @@
       applyResults(data);
       toast("Tour " + data.round + " : vecteur de requête corrigé à partir de " + refined + " image(s).");
       dom.status.textContent =
-        "q' = α·q + β·moyenne(pertinentes) − γ·moyenne(non pertinentes), puis recherche relancée.";
+        "q' = (α·q + β·moyenne(pertinentes) − γ·moyenne(non pertinentes)) / (α + β − γ), puis recherche relancée.";
     } catch (error) {
       toast(error.message, "error");
       dom.status.textContent = error.message;
@@ -250,6 +321,12 @@
   /* --- événements ---------------------------------------------------------- */
   function bindEvents() {
     document.getElementById("pick-photo").addEventListener("click", openPicker);
+    dom.pickerCategory.addEventListener("change", () => loadPickerPage(true));
+    dom.pickerTerm.addEventListener("input", () => {
+      clearTimeout(picker.timer);
+      picker.timer = setTimeout(() => loadPickerPage(true), 300);
+    });
+    dom.pickerMore.addEventListener("click", () => loadPickerPage(false));
     document.getElementById("upload-query").addEventListener("click", () => dom.fileInput.click());
     dom.fileInput.addEventListener("change", () => {
       const file = dom.fileInput.files && dom.fileInput.files[0];
@@ -290,6 +367,7 @@
     buildWeightRows();
     bindEvents();
     renderPreview();
+    preselectFromUrl();
   }
 
   start();

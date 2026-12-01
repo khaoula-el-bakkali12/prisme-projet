@@ -110,6 +110,7 @@
       <p class="hint">Images les plus proches selon les descripteurs de couleur et de texture.</p>
       <div class="grid grid-small" id="similar-grid"></div>
       <p class="hint" id="similar-status" hidden></p>
+      <a class="btn btn-sm" href="{{ url_for('pages.search', image=photo.id) }}">Affiner avec le retour de pertinence</a>
     </section>
   </aside>
 </div>

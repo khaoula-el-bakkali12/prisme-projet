@@ -59,8 +59,17 @@
       <h2 id="picker-title">Choisir une image de référence</h2>
       <button type="button" class="icon-btn" data-close aria-label="Fermer">{{ icon('x', 16) }}</button>
     </div>
+    <div class="picker-filters">
+      <select id="picker-category" aria-label="Catégorie">
+        <option value="all">Toutes les catégories</option>
+      </select>
+      <input type="search" id="picker-term" placeholder="Filtrer par nom" aria-label="Filtrer par nom">
+    </div>
     <div class="picker-grid" id="picker-grid"></div>
     <p class="hint" id="picker-status">Chargement…</p>
+    <div class="picker-more">
+      <button type="button" class="btn btn-ghost btn-sm" id="picker-more" hidden>Afficher plus d'images</button>
+    </div>
   </div>
 </div>
 {% endblock %}
